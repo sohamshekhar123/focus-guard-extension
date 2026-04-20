@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FocusGuard — AI-powered focus tracker that uses facial detection to keep you productive." />
+  <title>FocusGuard — Stay Focused</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Background animated blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <!-- Header -->
+    <header id="header">
+      <div class="logo">
+        <span class="logo-icon">👁️</span>
+        <span class="logo-text">FocusGuard</span>
+      </div>
+      <div class="header-status" id="headerStatus">
+        <span class="status-dot" id="headerDot"></span>
+        <span id="headerStatusText">Inactive</span>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main">
+      <!-- Hero / Start Screen -->
+      <section id="startScreen" class="screen active">
+        <div class="hero-content">
+          <h1 class="hero-title">
+            Stay <span class="gradient-text">Focused.</span><br />
+            Stay <span class="gradient-text">Productive.</span>
+          </h1>
+          <p class="hero-subtitle">
+            FocusGuard uses AI-powered facial detection to track when you're focused 
+            on your screen — and nudges you back when your attention drifts.
+          </p>
+          <button id="startBtn" class="btn-primary">
+            <span class="btn-icon">🚀</span>
+            Start Monitoring
+          </button>
+          <p class="hero-note">Requires camera access • All processing is local</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>AI Face Detection</h3>
+            <p>Advanced facial landmark tracking powered by face-api.js</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>100% Private</h3>
+            <p>No data leaves your device. Everything runs in your browser.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Real-Time</h3>
+            <p>Instant detection with smooth, continuous monitoring</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loading Screen -->
+      <section id="loadingScreen" class="screen">
+        <div class="loading-content">
+          <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+          </div>
+          <h2 class="loading-title">Loading AI Models...</h2>
+          <p class="loading-status" id="loadingStatus">Initializing face detection engine</p>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monitoring Screen -->
+      <section id="monitorScreen" class="screen">
+        <div class="monitor-layout">
+          <!-- Video Feed -->
+          <div class="video-container" id="videoContainer">
+            <video id="video" autoplay muted playsinline></video>
+            <canvas id="overlay"></canvas>
+            <div class="video-badge" id="videoBadge">
+              <span class="badge-dot" id="badgeDot"></span>
+              <span id="badgeText">Detecting...</span>
+            </div>
+            <!-- Focus ring effect -->
+            <div class="focus-ring" id="focusRing"></div>
+          </div>
+
+          <!-- Stats Panel -->
+          <div class="stats-panel">
+            <div class="status-display" id="statusDisplay">
+              <div class="status-emoji" id="statusEmoji">🔍</div>
+              <h2 class="status-label" id="statusLabel">Initializing</h2>
+              <p class="status-desc" id="statusDesc">Setting up face detection...</p>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card" id="statFocused">
+                <div class="stat-value" id="focusedTime">0:00</div>
+                <div class="stat-label">Focused</div>
+                <div class="stat-bar">
+                  <div class="stat-bar-fill focused-fill" id="focusedBar"></div>
+                </div>
+              </div>
+              <div class="stat-card" id="statDistracted">
+                <div class="stat-value" id="distractedTime">0:00</div>
+                <div class="stat-label">Distracted</div>
+                <div class="stat-bar">
+                  <div class="stat-bar-fill distracted-fill" id="distractedBar"></div>
+                </div>
+              </div>
+              <div class="stat-card wide" id="statScore">
+                <div class="stat-value" id="focusScore">100%</div>
+                <div class="stat-label">Focus Score</div>
+              </div>
+              <div class="stat-card" id="statDistractions">
+                <div class="stat-value" id="distractionCount">0</div>
+                <div class="stat-label">Distractions</div>
+              </div>
+              <div class="stat-card" id="statSession">
+                <div class="stat-value" id="sessionTime">0:00</div>
+                <div class="stat-label">Session</div>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+              <div class="control-group">
+                <label for="sensitivitySlider" class="control-label">Sensitivity</label>
+                <input type="range" id="sensitivitySlider" min="1" max="10" value="5" class="slider" />
+                <div class="slider-labels">
+                  <span>Relaxed</span>
+                  <span>Strict</span>
+                </div>
+              </div>
+              <div class="control-group">
+                <label for="soundSelect" class="control-label">Alert Sound</label>
+                <select id="soundSelect" class="select-input">
+                  <option value="chime">Chime</option>
+                  <option value="beep">Beep</option>
+                  <option value="bell">Bell</option>
+                  <option value="buzzer">Buzzer</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="control-label">Volume</label>
+                <input type="range" id="volumeSlider" min="0" max="100" value="50" class="slider" />
+              </div>
+              <button id="stopBtn" class="btn-secondary">
+                <span class="btn-icon">⏹</span>
+                Stop Monitoring
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- face-api.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
