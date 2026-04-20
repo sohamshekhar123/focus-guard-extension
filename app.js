@@ -43,11 +43,55 @@
   const sensitivitySlider = document.getElementById('sensitivitySlider');
   const volumeSlider = document.getElementById('volumeSlider');
 
+  const productiveInput = document.getElementById('productiveInput');
+  const addProductiveBtn = document.getElementById('addProductiveBtn');
+  const productiveList = document.getElementById('productiveList');
+
+  const distractingInput = document.getElementById('distractingInput');
+  const addDistractingBtn = document.getElementById('addDistractingBtn');
+  const distractingList = document.getElementById('distractingList');
+
   // --- Audio elements ---
   const audioLockedIn = document.getElementById('audioLockedIn');
   const audioAuughhh = document.getElementById('audioAuughhh');
   const audioFahh = document.getElementById('audioFahh');
   const distractionSounds = [audioAuughhh, audioFahh];
+
+  // --- Extension State ---
+  let currentWebsiteStatus = 'neutral';
+  
+  if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+    chrome.runtime.onMessage.addListener((message) => {
+      if (message.type === 'WEBSITE_STATUS_CHANGED') {
+        currentWebsiteStatus = message.status;
+        updateWebContextUI();
+      }
+    });
+  }
+
+  function updateWebContextUI() {
+    const badge = document.getElementById('webContextBadge');
+    if (!badge) return;
+    badge.className = 'web-context-badge ' + currentWebsiteStatus;
+    if (currentWebsiteStatus === 'distracting') {
+      badge.textContent = 'Web Context: Distracting!';
+    } else if (currentWebsiteStatus === 'productive') {
+      badge.textContent = 'Web Context: Productive';
+    } else {
+      badge.textContent = 'Web Context: Normal';
+    }
+  }
+
+  function requestInitialContext() {
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+      chrome.runtime.sendMessage({ type: 'REQUEST_INITIAL_STATUS' }, (res) => {
+        if (res) {
+          currentWebsiteStatus = res.status;
+          updateWebContextUI();
+        }
+      });
+    }
+  }
 
   // --- State ---
   let isMonitoring = false;
@@ -64,6 +108,73 @@
   let consecutiveFocused = 0;
   let isCurrentlyDistracted = false;
   let alertCooldown = false;
+
+  const defaultDistracting = ['instagram.com', 'tiktok.com', 'reddit.com', 'twitter.com', 'x.com', 'netflix.com', 'youtube.com/shorts'];
+  const defaultProductive = ['classroom.google.com', 'wikipedia.org', 'github.com', 'stackoverflow.com', 'docs.google.com'];
+
+  // --- Site Config UI ---
+  function renderSiteList(type, list) {
+    const container = type === 'productive' ? productiveList : distractingList;
+    container.innerHTML = '';
+    list.forEach(site => {
+      const chip = document.createElement('div');
+      chip.className = `site-chip ${type}`;
+      chip.innerHTML = `
+        ${site}
+        <span class="site-chip-rm" title="Remove">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </span>
+      `;
+      chip.querySelector('.site-chip-rm').addEventListener('click', () => {
+        removeSite(type, site);
+      });
+      container.appendChild(chip);
+    });
+  }
+
+  function addSite(type, inputEl) {
+    const val = inputEl.value.trim().toLowerCase();
+    if (!val) return;
+    inputEl.value = '';
+
+    const key = type === 'productive' ? 'productiveSites' : 'distractingSites';
+    chrome.storage.local.get([key], (res) => {
+      let list = res[key] || (type === 'productive' ? defaultProductive : defaultDistracting);
+      if (!list.includes(val)) {
+        list.push(val);
+        chrome.storage.local.set({ [key]: list }, () => {
+          renderSiteList(type, list);
+        });
+      }
+    });
+  }
+
+  function removeSite(type, site) {
+    const key = type === 'productive' ? 'productiveSites' : 'distractingSites';
+    chrome.storage.local.get([key], (res) => {
+      let list = res[key] || (type === 'productive' ? defaultProductive : defaultDistracting);
+      list = list.filter(item => item !== site);
+      chrome.storage.local.set({ [key]: list }, () => {
+        renderSiteList(type, list);
+      });
+    });
+  }
+
+  function initSiteLists() {
+    if (typeof chrome === 'undefined' || !chrome.storage) return;
+    chrome.storage.local.get(['productiveSites', 'distractingSites'], (res) => {
+      const pList = res.productiveSites || defaultProductive;
+      const dList = res.distractingSites || defaultDistracting;
+      renderSiteList('productive', pList);
+      renderSiteList('distracting', dList);
+    });
+
+    addProductiveBtn.addEventListener('click', () => addSite('productive', productiveInput));
+    productiveInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addSite('productive', productiveInput); });
+
+    addDistractingBtn.addEventListener('click', () => addSite('distracting', distractingInput));
+    distractingInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addSite('distracting', distractingInput); });
+  }
 
   const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
 
@@ -229,7 +340,14 @@
         const faceCenterRatio = faceCenterX / canvas.width;
         const inFrameOk = faceCenterRatio > 0.15 && faceCenterRatio < 0.85;
 
-        isFocusedNow = horizontalOk && tiltOk && inFrameOk;
+        const faceIsFocused = horizontalOk && tiltOk && inFrameOk;
+
+        // Overall focus depends on face AND website context
+        if (currentWebsiteStatus === 'distracting') {
+          isFocusedNow = false;
+        } else {
+          isFocusedNow = faceIsFocused;
+        }
       }
 
       // Debounce
@@ -366,6 +484,8 @@
       // Start lock-in theme immediately
       startFocusedAudio();
 
+      requestInitialContext();
+
       startDetection();
       startStatsTicker();
 
@@ -411,4 +531,7 @@
   // --- Events ---
   startBtn.addEventListener('click', startMonitoring);
   stopBtn.addEventListener('click', stopMonitoring);
+  
+  // Init features
+  initSiteLists();
 })();

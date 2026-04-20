@@ -518,6 +518,33 @@ body {
 .status-desc {
   font-size: 0.85rem;
   color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.web-context-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  transition: all var(--transition-normal);
+}
+
+.web-context-badge.distracting {
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: var(--distracted-color);
+}
+
+.web-context-badge.productive {
+  background: rgba(52, 211, 153, 0.15);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: var(--focused-color);
 }
 
 /* --- Stats Grid --- */
@@ -640,6 +667,74 @@ body {
   justify-content: space-between;
   font-size: 0.68rem;
   color: var(--text-muted);
+}
+
+/* Site Lists Setup */
+.site-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.site-input-row input {
+  flex: 1;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-family: var(--font-family);
+  outline: none;
+}
+.site-input-row input:focus {
+  border-color: var(--accent);
+}
+.site-input-row button {
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-short);
+}
+.site-input-row button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.site-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.site-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+.site-chip.productive {
+  background: rgba(52, 211, 153, 0.08);
+  color: var(--focused-color);
+  border-color: rgba(52, 211, 153, 0.2);
+}
+.site-chip.distracting {
+  background: rgba(248, 113, 113, 0.08);
+  color: var(--distracted-color);
+  border-color: rgba(248, 113, 113, 0.2);
+}
+.site-chip-rm {
+  cursor: pointer;
+  opacity: 0.6;
+}
+.site-chip-rm:hover {
+  opacity: 1;
 }
 
 /* --- Responsive --- */

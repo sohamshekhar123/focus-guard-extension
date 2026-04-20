@@ -140,6 +140,7 @@
               </div>
               <h2 class="status-label" id="statusLabel">Initializing</h2>
               <p class="status-desc" id="statusDesc">Setting up face detection...</p>
+              <div class="web-context-badge" id="webContextBadge">Web Context: Loading...</div>
             </div>
 
             <div class="stats-grid">
@@ -181,6 +182,25 @@
                   <span>Strict</span>
                 </div>
               </div>
+
+              <!-- Site Lists -->
+              <div class="control-group">
+                <label class="control-label">Productive Sites (Allow)</label>
+                <div class="site-input-row">
+                  <input type="text" id="productiveInput" placeholder="e.g. docs.google.com" />
+                  <button id="addProductiveBtn">+</button>
+                </div>
+                <div id="productiveList" class="site-list"></div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label">Distracting Sites (Block)</label>
+                <div class="site-input-row">
+                  <input type="text" id="distractingInput" placeholder="e.g. netflix.com" />
+                  <button id="addDistractingBtn">+</button>
+                </div>
+                <div id="distractingList" class="site-list"></div>
+              </div>
               <div class="control-group">
                 <label class="control-label">Volume</label>
                 <input type="range" id="volumeSlider" min="0" max="100" value="60" class="slider" />
@@ -203,8 +223,8 @@
   <audio id="audioAuughhh" src="auughhh.mp3" preload="auto"></audio>
   <audio id="audioFahh" src="fahhhhhhhhhhhhhh.mp3" preload="auto"></audio>
 
-  <!-- face-api.js from CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <!-- Local face-api.js -->
+  <script src="face-api.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
